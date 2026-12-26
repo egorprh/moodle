@@ -21,6 +21,7 @@ namespace core_reportbuilder;
 use advanced_testcase;
 use context_system;
 use core_reportbuilder\local\report\action;
+use core_reportbuilder\table\system_report_table;
 
 /**
  * Unit tests for the system report class
@@ -51,6 +52,27 @@ final class system_report_test extends advanced_testcase {
         $actions = $systemreport->get_actions();
         $this->assertCount(2, $actions);
         $this->assertTrue($systemreport->has_actions());
+    }
+
+    /**
+     * Row actions are only formatted for display, never for downloads.
+     */
+    public function test_actions_excluded_from_download(): void {
+        global $CFG;
+        require_once("{$CFG->dirroot}/reportbuilder/tests/fixtures/system_report_available.php");
+
+        $this->resetAfterTest();
+
+        $report = system_report_factory::create(system_report_available::class, context_system::instance(),
+            parameters: ['withactions' => true]);
+        $reportid = $report->get_report_persistent()->get('id');
+        $row = ['id' => 1];
+
+        $table = system_report_table::create($reportid, []);
+        $this->assertArrayHasKey('actions', $table->format_row($row));
+
+        $download = system_report_table::create($reportid, ['download' => 'excel']);
+        $this->assertArrayNotHasKey('actions', $download->format_row($row));
     }
 
     /**
