@@ -241,7 +241,7 @@ class system_report_table extends base_report_table {
         }
 
         // Now check for any actions.
-        if ($this->report->has_actions()) {
+        if ($this->report->has_actions() && !$this->is_downloading()) {
             $row['actions'] = $this->format_row_actions((object) $row);
         }
 
