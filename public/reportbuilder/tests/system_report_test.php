@@ -63,8 +63,11 @@ final class system_report_test extends advanced_testcase {
 
         $this->resetAfterTest();
 
-        $report = system_report_factory::create(system_report_available::class, context_system::instance(),
-            parameters: ['withactions' => true]);
+        $report = system_report_factory::create(
+            system_report_available::class,
+            context_system::instance(),
+            parameters: ['withactions' => true],
+        );
         $reportid = $report->get_report_persistent()->get('id');
         $row = ['id' => 1];
 
